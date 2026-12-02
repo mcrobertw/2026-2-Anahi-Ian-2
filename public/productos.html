@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos | FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito (<span id="contador-carrito">0</span>)</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#emprendimientos">Emprendimientos</a>
+                <a href="productos.html" aria-current="page">Catálogo</a>
+                <a href="index.html#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pagina-catalogo">
+        <div class="distribucion-catalogo">
+            <aside class="menu-panel filtros-catalogo" id="filtros-catalogo">
+                <p>Filtrar catálogo</p>
+                <label for="categoria-productos">Categorías</label>
+                <select id="categoria-productos">
+                    <option value="">Todas las categorías</option>
+                </select>
+                <label for="emprendimiento">Emprendimiento</label>
+                <select id="emprendimiento">
+                    <option value="todos">Todos los emprendimientos</option>
+                </select>
+                <label for="tipo-catalogo">Tipo de publicación</label>
+                <select id="tipo-catalogo">
+                    <option value="">Todos</option>
+                    <option value="producto">Productos</option>
+                    <option value="servicio">Servicios</option>
+                </select>
+                <label for="facultad-productos">Facultad</label>
+                <select id="facultad-productos"><option value="">Todas</option></select>
+                <label for="modalidad-productos">Modalidad</label>
+                <select id="modalidad-productos">
+                    <option value="">Todas</option>
+                    <option value="retiro">Retiro en feria</option>
+                    <option value="campus">Entrega en la ULEAM</option>
+                </select>
+                <label for="precio-productos">Precio</label>
+                <select id="precio-productos">
+                    <option value="">Todos los precios</option>
+                    <option value="bajo">Hasta $5</option>
+                    <option value="medio">Más de $5 hasta $15</option>
+                    <option value="alto">Más de $15</option>
+                </select>
+                <label class="favoritos-filtro">
+                    <input id="solo-favoritos" type="checkbox"> Mis favoritos
+                </label>
+                <button id="limpiar-filtros" class="boton-secundario" type="button">
+                    Limpiar filtros
+                </button>
+            </aside>
+
+            <section class="vitrina">
+                <a class="enlace-volver" id="volver-catalogo" href="productos.html" hidden>← Volver al catálogo</a>
+                <div class="cabecera-seccion">
+                    <h1 id="titulo-catalogo">Catálogo de productos</h1>
+                    <div class="controles-vitrina" id="controles-vitrina">
+                        <p id="cantidad-productos"></p>
+                        <label for="orden-productos">Ordenar por</label>
+                        <select id="orden-productos">
+                            <option value="">Orden del catálogo</option>
+                            <option value="asc">Menor precio</option>
+                            <option value="desc">Mayor precio</option>
+                        </select>
+                    </div>
+                </div>
+                <p id="estado-catalogo" role="status"></p>
+                <aside id="ficha-tienda-catalogo" class="ficha-tienda-catalogo" aria-labelledby="nombre-tienda-catalogo" hidden>
+                    <h2 id="nombre-tienda-catalogo"></h2>
+                    <p id="datos-tienda-catalogo"></p>
+                    <p id="descripcion-tienda-catalogo"></p>
+                </aside>
+                <div id="lista-productos" class="lista-emprendimientos"></div>
+            </section>
+        </div>
+
+    </main>
+
+    <dialog id="visor-producto" class="visor-producto">
+        <form method="dialog"><button class="boton-secundario" type="submit">Cerrar foto</button></form>
+        <img alt="">
+    </dialog>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script type="module" src="js/productos.js"></script>
+</body>
+</html>

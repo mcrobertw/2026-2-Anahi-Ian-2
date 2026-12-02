@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi emprendimiento | FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#emprendimientos">Emprendimientos</a>
+                <a href="productos.html">Catálogo</a>
+                <a href="index.html#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="seccion-formulario">
+            <h1>Mi emprendimiento</h1>
+
+            <p id="mensaje-emprendimiento" role="status">
+                Comprobando sesión...
+            </p>
+
+            <a id="enlace-login" href="login.html" hidden>
+                Iniciar sesión
+            </a>
+
+            <form id="formulario-emprendimiento" hidden>
+                <p>
+                    Envía tu solicitud. El administrador deberá aprobarla
+                    antes de que puedas publicar productos.
+                </p>
+
+                <label for="nombre">Nombre del emprendimiento</label>
+                <input id="nombre" type="text"
+                       minlength="3" maxlength="80" required>
+
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" rows="5"
+                          minlength="10" maxlength="500"
+                          required></textarea>
+
+                <label for="categoria">Categoría</label>
+                <select id="categoria" required>
+                    <option value="">Selecciona una categoría</option>
+                    <option value="Repostería">Repostería</option>
+                    <option value="Artesanías">Artesanías</option>
+                    <option value="Plantas">Plantas</option>
+                    <option value="Otros">Otros</option>
+                </select>
+
+                <label for="facultad-negocio">Facultad o dependencia</label>
+                <input id="facultad-negocio" maxlength="100" placeholder="Ej. Ciencias Informáticas">
+                <label for="entrega-negocio">Modalidad habitual de atención</label>
+                <select id="entrega-negocio">
+                    <option value="">Coordinar con la tienda</option>
+                    <option value="retiro">Retiro en feria</option>
+                    <option value="campus">Entrega en la ULEAM</option>
+                    <option value="ambas">Entrega o retiro</option>
+                </select>
+                <label for="logo-negocio">Logo del emprendimiento (opcional)</label>
+                <input id="logo-negocio" type="file" accept="image/jpeg,image/png,image/webp">
+                <button type="submit" id="enviar-solicitud">
+                    Enviar solicitud
+                </button>
+            </form>
+
+            <div id="datos-emprendimiento" hidden>
+                <h3 id="nombre-guardado"></h3>
+                <p id="descripcion-guardada"></p>
+                <p id="categoria-guardada"></p>
+                <p id="estado-guardado"></p>
+                <p id="datos-publicos-negocio"></p>
+                <p id="motivo-revision"></p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script type="module" src="js/emprendimiento.js"></script>
+</body>
+</html>

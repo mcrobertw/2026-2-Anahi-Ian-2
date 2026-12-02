@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultar pedidos | FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body class="pagina-panel">
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#emprendimientos">Emprendimientos</a>
+                <a href="productos.html">Catálogo</a>
+                <a href="index.html#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="distribucion-panel">
+        <aside class="menu-panel">
+            <div class="identidad-panel">
+                <span class="avatar-panel" aria-hidden="true"><span class="icono icono-escudo"></span></span>
+                <strong>Administrador</strong>
+                <span>Administración</span>
+            </div>
+            <nav aria-label="Administración">
+                <a href="admin-panel.html"><span class="icono icono-resumen" aria-hidden="true"></span><span>Resumen</span></a>
+                <a href="admin-pedidos.html" aria-current="page"><span class="icono icono-pedido" aria-hidden="true"></span><span>Pedidos</span></a>
+                <a href="admin.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Solicitudes</span></a>
+                <a href="ferias-admin.html"><span class="icono icono-agenda" aria-hidden="true"></span><span>Ferias publicadas</span></a>
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+            </nav>
+        </aside>
+        <div class="contenido-panel">
+            <section>
+                <h1>Consultar pedidos</h1>
+                <p id="estado-admin-consulta" role="status">Comprobando permisos…</p>
+                <div id="contenido-admin-consulta" hidden>
+                    <div class="filtros-pedidos">
+                        <div>
+                            <label for="buscar-pedido-admin">Buscar pedido</label>
+                            <input id="buscar-pedido-admin" type="search" placeholder="Código o nombre del cliente">
+                        </div>
+                        <div>
+                            <label for="estado-pedido-admin">Estado</label>
+                            <select id="estado-pedido-admin"><option value="">Todos los estados</option></select>
+                        </div>
+                    </div>
+                    <p id="resultado-pedidos-admin" role="status"></p>
+                    <div class="tabla-desplazable">
+                        <table class="tabla-pedidos" aria-label="Pedidos de FeriaViva">
+                            <thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+                            <tbody id="tabla-pedidos-admin"></tbody>
+                        </table>
+                    </div>
+                    <div id="detalle-pedido-admin" class="tarjeta detalle-admin" hidden tabindex="-1"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script type="module" src="js/admin-consulta.js"></script>
+</body>
+</html>

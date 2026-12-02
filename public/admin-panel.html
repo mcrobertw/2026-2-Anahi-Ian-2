@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del administrador | FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body class="pagina-panel">
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#emprendimientos">Emprendimientos</a>
+                <a href="productos.html">Catálogo</a>
+                <a href="index.html#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="distribucion-panel">
+        <aside class="menu-panel">
+            <div class="identidad-panel">
+                <span class="avatar-panel" aria-hidden="true"><span class="icono icono-escudo"></span></span>
+                <strong>Administrador</strong>
+                <span>Administración</span>
+            </div>
+            <nav aria-label="Administración">
+                <a href="admin-panel.html" aria-current="page"><span class="icono icono-resumen" aria-hidden="true"></span><span>Resumen</span></a>
+                <a href="admin-pedidos.html"><span class="icono icono-pedido" aria-hidden="true"></span><span>Pedidos</span></a>
+                <a href="admin.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Solicitudes</span></a>
+                <a href="ferias-admin.html"><span class="icono icono-agenda" aria-hidden="true"></span><span>Ferias publicadas</span></a>
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+            </nav>
+        </aside>
+        <div class="contenido-panel">
+            <section>
+                <div class="cabecera-seccion">
+                    <h1>Panel del administrador</h1>
+                    <a class="boton-enlace" href="admin-pedidos.html">Ver pedidos →</a>
+                </div>
+                <section id="avisos-admin" hidden>
+                    <h2>Publicar aviso</h2>
+                    <form id="formulario-aviso">
+                        <label>Título <input id="titulo-aviso" minlength="3" maxlength="80" required></label>
+                        <label>Mensaje <textarea id="texto-aviso" rows="3" minlength="5" maxlength="500" required></textarea></label>
+                        <button id="publicar-aviso" type="submit">Publicar aviso</button>
+                        <p id="estado-aviso" role="status"></p>
+                    </form>
+                </section>
+                <p id="estado-admin-consulta" role="status">Comprobando permisos…</p>
+                <div id="contenido-admin-consulta" hidden>
+                    <div class="resumen-admin">
+                        <article class="tarjeta"><p>Emprendimientos activos</p><strong id="total-negocios">—</strong></article>
+                        <article class="tarjeta"><p>Solicitudes pendientes</p><strong id="total-solicitudes">—</strong><a href="admin.html">Revisar solicitudes</a></article>
+                        <article class="tarjeta"><span class="icono icono-cuenta" aria-hidden="true"></span><p>Compradores con pedidos</p><strong id="total-compradores">0</strong></article>
+                        <article class="tarjeta"><span class="icono icono-carrito" aria-hidden="true"></span><p>Pedidos registrados</p><strong id="total-pedidos">0</strong></article>
+                        <article class="tarjeta"><span class="icono icono-pago" aria-hidden="true"></span><p>Pagos confirmados</p><strong id="total-ventas">$0.00</strong></article>
+                    </div>
+                    <p id="estado-indicadores" role="status"></p>
+                    <h2>Pagos por mes</h2>
+                    <p class="descripcion-producto">Últimos seis meses, según la fecha de confirmación del pago.</p>
+                    <canvas id="linea-ventas" width="900" height="210" aria-hidden="true"></canvas>
+                    <ol id="grafico-ventas" class="grafico-ventas" aria-label="Pagos confirmados por mes"></ol>
+                    <p id="pagos-sin-fecha" hidden></p>
+                    <p><a href="administrar-comunidad.html">Usuarios y reportes</a></p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script type="module" src="js/admin-consulta.js"></script>
+    <script type="module" src="js/avisos.js"></script>
+</body>
+</html>

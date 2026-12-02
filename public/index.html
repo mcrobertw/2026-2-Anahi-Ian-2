@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html" aria-current="page">Inicio</a>
+                <a href="#emprendimientos">Emprendimientos</a>
+                <a href="productos.html">Catálogo</a>
+                <a href="#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pagina-inicio">
+        <section id="inicio" class="portada">
+            <div class="portada-contenido">
+                <p class="rotulo">Emprendimientos ULEAM</p>
+                <h1 id="titulo-portada">Talento universitario, hecho a mano.</h1>
+                <p id="texto-portada">Descubre sabores, creaciones y productos de nuestra comunidad. Haz tu pedido directamente con el emprendimiento que elijas.</p>
+                <div class="portada-acciones">
+                    <a class="boton-enlace" id="enlace-portada" href="productos.html"><span id="accion-portada">Explorar catálogo</span> <span aria-hidden="true">→</span></a>
+                    <a class="enlace-portada" href="#emprendimientos">Conocer emprendimientos</a>
+                    <a class="enlace-portada" href="emprendimiento.html">Postular mi emprendimiento</a>
+                </div>
+            </div>
+                <img class="foto-portada" src="img/ULEAM_E1.webp" alt="Foto de la feria de emprendimiento" fetchpriority="high">            
+                <div class="controles-portada" aria-label="Destacados de la feria">
+                <button type="button" id="portada-anterior" aria-label="Destacado anterior">‹</button>
+                <span id="posicion-portada" aria-live="polite">1 de 3</span>
+                <button type="button" id="portada-siguiente" aria-label="Siguiente destacado">›</button>
+            </div>
+        </section>
+
+        <section class="seccion-categorias" aria-labelledby="titulo-categorias">
+            <div class="cabecera-seccion">
+                <h2 id="titulo-categorias">Explora por categoría</h2>
+            </div>
+            <div class="categorias-inicio">
+                <a href="productos.html?categoria=Reposter%C3%ADa"><span aria-hidden="true">🧁</span>Repostería</a>
+                <a href="productos.html?categoria=Artesan%C3%ADas"><span aria-hidden="true">🧶</span>Artesanías</a>
+                <a href="productos.html?categoria=Plantas"><span aria-hidden="true">🌿</span>Plantas</a>
+                <a href="productos.html?categoria=Otros"><span aria-hidden="true">🛍️</span>Otros</a>
+            </div>
+        </section>
+
+        <section id="emprendimientos">
+            <h2>Emprendimientos</h2>
+            <div class="filtros-vitrina">
+                <label>Categoría <select id="categoria-vitrina"><option value="">Todas</option></select></label>
+                <label>Facultad <select id="facultad-vitrina"><option value="">Todas</option></select></label>
+            </div>
+
+            <label class="solo-lectores" for="buscar">Buscar emprendimientos</label>
+            <input type="search"
+                   id="buscar"
+                   placeholder="Busca un emprendimiento por nombre o categoría"
+                   disabled>
+
+            <p id="estado-emprendimientos" role="status">
+                Cargando emprendimientos...
+            </p>
+
+            <p id="sin-resultados" role="status" hidden>
+                No encontramos coincidencias.
+            </p>
+
+            <div id="lista-emprendimientos"
+                 class="lista-emprendimientos"></div>
+        </section>
+
+        <section id="avisos-publicos" hidden>
+            <h2>Avisos de FeriaViva</h2>
+            <ul id="lista-avisos"></ul>
+        </section>
+        <section id="ferias">
+            <h2>Ferias universitarias</h2>
+            <p id="estado-ferias" role="status">Cargando ferias...</p>
+            <div id="lista-ferias" class="lista-emprendimientos"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/avisos.js"></script>
+    <script src="js/portada.js" defer></script>
+</body>
+</html>

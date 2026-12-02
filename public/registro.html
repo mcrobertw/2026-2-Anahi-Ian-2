@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro | FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#emprendimientos">Emprendimientos</a>
+                <a href="productos.html">Catálogo</a>
+                <a href="index.html#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pagina-cuenta">
+        <div class="presentacion-cuenta">
+            <span class="bolsa-marca" aria-hidden="true"></span>
+            <p>FeriaViva</p>
+            <span>Emprendimientos de la ULEAM</span>
+        </div>
+        <section class="seccion-formulario formulario-cuenta">
+            <h1>Crear una cuenta</h1>
+            <p>Regístrate como comprador para comenzar.</p>
+
+            <form id="formulario-registro">
+                <label for="nombre">Nombre completo</label>
+                <input id="nombre" type="text"
+                       minlength="2" maxlength="100"
+                       autocomplete="name" required>
+
+                <label for="correo">Correo electrónico</label>
+                <input id="correo" type="email"
+                       autocomplete="email" required>
+
+                <label for="clave">Contraseña</label>
+                <input id="clave" type="password"
+                       minlength="8" autocomplete="new-password" required>
+                <p>Usa al menos 8 caracteres.</p>
+
+                <label for="confirmar-clave">Repite la contraseña</label>
+                <input id="confirmar-clave" type="password"
+                       minlength="8" autocomplete="new-password" required>
+
+                <button type="submit" id="boton-registro">
+                    Crear cuenta
+                </button>
+            </form>
+
+            <p id="mensaje-registro" role="status"></p>
+            <a href="productos.html" id="continuar-registro" hidden>
+                Ir al catálogo
+            </a>
+        </section>
+    </main>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script type="module" src="js/registro.js"></script>
+</body>
+</html>

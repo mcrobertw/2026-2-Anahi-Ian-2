@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comunidad | FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html"><span class="bolsa-marca" aria-hidden="true"></span><span>Feria<span>Viva</span></span></a>
+            <nav class="accesos-cabecera" aria-label="Cuenta"><a href="login.html">Mi cuenta</a></nav>
+        </div>
+    </header>
+    <main>
+        <section>
+            <h1 id="titulo-comunidad">Usuarios y reportes</h1>
+            <p id="estado-comunidad" role="status">Comprobando sesión…</p>
+            <form id="formulario-reporte" hidden>
+                <label for="motivo-reporte">¿Qué problema encontraste?</label>
+                <textarea id="motivo-reporte" minlength="5" maxlength="300" rows="4" required></textarea>
+                <button type="submit">Enviar reporte</button>
+            </form>
+            <a id="volver-producto" href="productos.html" hidden>Volver al producto</a>
+            <div id="panel-comunidad" hidden>
+                <p><a href="admin-panel.html">Volver al panel</a></p>
+                <h2>Reportes de productos pendientes</h2>
+                <div id="reportes-pendientes" class="lista-emprendimientos"></div>
+                <h2>Usuarios y roles</h2>
+                <ul id="lista-usuarios"></ul>
+                <button type="button" class="boton-secundario" id="mas-usuarios" hidden>Ver más usuarios</button>
+            </div>
+        </section>
+    </main>
+    <footer><p>FeriaViva · Proyecto académico</p></footer>
+    <script type="module" src="js/comunidad.js"></script>
+</body>
+</html>

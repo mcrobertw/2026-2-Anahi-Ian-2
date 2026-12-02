@@ -1,0 +1,638 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function tieneSesion() {
+      return request.auth != null;
+    }
+
+    function esAdministrador() {
+      return tieneSesion()
+        && get(
+          /databases/$(database)/documents/usuarios/$(request.auth.uid)
+        ).data.rol == 'administrador';
+    }
+
+    function negocioAprobado(uid) {
+      let negocio = get(
+        /databases/$(database)/documents/emprendimientos/$(uid)
+      ).data;
+
+      return negocio.estado == 'aprobado'
+        && negocio.propietarioId == uid;
+    }
+
+    function esEmprendedor() {
+      return tieneSesion()
+        && get(
+          /databases/$(database)/documents/usuarios/$(request.auth.uid)
+        ).data.rol == 'emprendedor'
+        && negocioAprobado(request.auth.uid);
+    }
+
+    match /usuarios/{usuarioId} {
+
+      allow list: if esAdministrador() && request.query.limit <= 20;
+
+      allow get: if tieneSesion()
+        && (
+          request.auth.uid == usuarioId
+          || esAdministrador()
+        );
+
+      allow create: if tieneSesion()
+        && request.auth.uid == usuarioId
+        && request.resource.data.keys().hasAll([
+          'nombre', 'correo', 'rol', 'creadoEn'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'nombre', 'correo', 'rol', 'creadoEn'
+        ])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 2
+        && request.resource.data.nombre.size() <= 100
+        && request.resource.data.correo == request.auth.token.email
+        && request.resource.data.rol == 'comprador'
+        && request.resource.data.creadoEn == request.time;
+
+      allow update: if tieneSesion() && request.auth.uid == usuarioId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['nombre', 'facultad', 'telefono', 'fotoPerfil'])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 2 && request.resource.data.nombre.size() <= 100
+        && request.resource.data.get('facultad', '') is string
+        && request.resource.data.get('facultad', '').size() <= 100
+        && request.resource.data.get('telefono', '') is string
+        && (request.resource.data.get('telefono', '') == '' ||
+          request.resource.data.telefono.matches('^[0-9+() -]{7,20}$'))
+        && request.resource.data.get('fotoPerfil', '') is string
+        && request.resource.data.get('fotoPerfil', '').size() <= 250000
+        && (request.resource.data.get('fotoPerfil', '') == '' ||
+          request.resource.data.fotoPerfil.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$'));
+
+      allow update: if esAdministrador()
+        && resource.data.rol == 'comprador'
+        && request.resource.data.rol == 'emprendedor'
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['rol'])
+        && getAfter(
+          /databases/$(database)/documents/emprendimientos/$(usuarioId)
+        ).data.estado == 'aprobado'
+        && getAfter(
+          /databases/$(database)/documents/emprendimientos/$(usuarioId)
+        ).data.propietarioId == usuarioId;
+    }
+
+    match /emprendimientos/{emprendimientoId} {
+
+      function fichaValida(datos) {
+        return datos.nombre is string && datos.nombre.size() >= 3 && datos.nombre.size() <= 80
+          && datos.descripcion is string && datos.descripcion.size() >= 10 && datos.descripcion.size() <= 500
+          && datos.categoria in ['Repostería', 'Artesanías', 'Plantas', 'Otros']
+          && datos.get('facultad', '') is string && datos.get('facultad', '').size() <= 100
+          && datos.get('modalidad', '') in ['', 'retiro', 'campus', 'ambas']
+          && datos.get('logoUrl', '') is string && datos.get('logoUrl', '').size() <= 2000
+          && (datos.get('logoUrl', '') == '' || datos.logoUrl.matches('https://res[.]cloudinary[.]com/iltxqhgq/image/upload/.*'));
+      }
+
+      allow read: if (
+        tieneSesion()
+        && request.auth.uid == emprendimientoId
+      )
+      || esAdministrador()
+      || resource.data.estado == 'aprobado';
+
+      allow create: if tieneSesion()
+        && request.auth.uid == emprendimientoId
+        && request.resource.data.keys().hasAll([
+          'nombre', 'descripcion', 'categoria',
+          'propietarioId', 'estado', 'creadoEn'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'nombre', 'descripcion', 'categoria',
+          'propietarioId', 'estado', 'creadoEn', 'facultad', 'modalidad', 'logoUrl'
+        ])
+        && fichaValida(request.resource.data)
+        && request.resource.data.propietarioId == request.auth.uid
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.creadoEn == request.time;
+
+      allow update: if esAdministrador()
+        && resource.data.estado == 'pendiente'
+        && request.resource.data.estado in ['aprobado', 'rechazado', 'observado']
+        && request.resource.data.revisadoEn == request.time
+        && request.resource.data.revisadoPor == request.auth.uid
+        && request.resource.data.motivoRevision is string
+        && request.resource.data.motivoRevision.size() <= 300
+        && (request.resource.data.estado == 'aprobado' || request.resource.data.motivoRevision.size() >= 5)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['estado', 'revisadoEn', 'revisadoPor', 'motivoRevision']);
+
+      allow update: if tieneSesion()
+        && request.auth.uid == emprendimientoId
+        && resource.data.propietarioId == request.auth.uid
+        && resource.data.estado == 'observado'
+        && request.resource.data.estado == 'pendiente'
+        && fichaValida(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'nombre', 'descripcion', 'categoria', 'facultad', 'modalidad', 'logoUrl', 'estado'
+        ]);
+    }
+
+    function compradorPuedeCancelar(pedido) {
+      return tieneSesion()
+        && pedido.compradorId == request.auth.uid
+        && pedido.estado == 'pendiente'
+        && pedido.estadoPago == 'pendiente'
+        && pedido.metodoPago == 'efectivo';
+    }
+
+    match /productos/{productoId} {
+
+      function productoValido() {
+        let datos = request.resource.data;
+
+        return datos.keys().hasAll([
+            'nombre', 'descripcion', 'precio', 'stock',
+            'emprendimiento', 'propietarioId',
+            'creadoEn', 'imagenUrl'
+          ])
+          && datos.keys().hasOnly([
+            'nombre', 'descripcion', 'precio', 'stock',
+            'emprendimiento', 'propietarioId',
+            'creadoEn', 'imagenUrl', 'ultimoPedidoId', 'ultimaCancelacionId', 'visibilidad', 'moderado', 'tipo', 'categoria'
+          ])
+          && datos.nombre is string
+          && datos.nombre.size() >= 3
+          && datos.nombre.size() <= 100
+          && datos.descripcion is string
+          && datos.descripcion.size() >= 5
+          && datos.descripcion.size() <= 500
+          && datos.precio is number
+          && datos.precio > 0
+          && datos.precio <= 100000
+          && datos.stock is int
+          && datos.stock >= 0
+          && datos.stock <= 100000
+          && datos.get('visibilidad', 'activo') in ['activo', 'pausado', 'archivado']
+          && datos.get('moderado', false) is bool
+          && datos.get('tipo', 'producto') in ['producto', 'servicio']
+          && datos.get('categoria', '') is string && datos.get('categoria', '').size() <= 80
+          && datos.imagenUrl is string
+          && datos.imagenUrl.size() <= 2000
+          && datos.imagenUrl.matches(
+            'https://res[.]cloudinary[.]com/iltxqhgq/image/upload/.*'
+          );
+      }
+
+      function reservaValida() {
+        let pedidoId = request.resource.data.ultimoPedidoId;
+        let ruta = /databases/$(database)/documents/pedidos/$(pedidoId);
+        let pedido = getAfter(ruta).data;
+        let detalle = pedido.detalles[productoId];
+
+        return pedidoId is string
+          && !exists(ruta)
+          && pedido.compradorId == request.auth.uid
+          && pedido.estado == 'pendiente'
+          && pedido.estadoPago == 'pendiente'
+          && pedido.creadoEn == request.time
+          && pedido.emprendimiento == resource.data.emprendimiento
+          && resource.data.propietarioId == pedido.emprendimiento
+          && resource.data.get('visibilidad', 'activo') == 'activo'
+          && !resource.data.get('moderado', false)
+          && negocioAprobado(pedido.emprendimiento)
+          && productoId in pedido.productoIds
+          && detalle.cantidad is int
+          && detalle.cantidad > 0
+          && resource.data.stock is int
+          && request.resource.data.stock is int
+          && request.resource.data.stock >= 0
+          && request.resource.data.stock
+            == resource.data.stock - detalle.cantidad;
+      }
+
+      // Solo devuelve las unidades del pedido que pasa a cancelado.
+      function devolucionValida() {
+        let pedidoId = request.resource.data.ultimaCancelacionId;
+        let ruta = /databases/$(database)/documents/pedidos/$(pedidoId);
+        let anterior = get(ruta).data;
+        let nuevo = getAfter(ruta).data;
+        let detalle = anterior.detalles[productoId];
+
+        return anterior.estado in ['pendiente', 'aceptado', 'preparando', 'listo']
+          && nuevo.estado == 'cancelado'
+          && anterior.estadoPago == 'pendiente'
+          && (
+            anterior.emprendimiento == request.auth.uid
+            || compradorPuedeCancelar(anterior)
+          )
+          && resource.data.propietarioId == anterior.emprendimiento
+          && resource.data.emprendimiento == anterior.emprendimiento
+          && productoId in anterior.productoIds
+          && detalle.cantidad is int
+          && detalle.cantidad > 0
+          && resource.data.stock is int
+          && resource.data.stock >= 0
+          && request.resource.data.stock is int
+          && request.resource.data.stock <= 100000
+          && request.resource.data.stock == resource.data.stock + detalle.cantidad;
+      }
+
+      allow read: if true;
+
+      allow create: if esEmprendedor()
+        && productoValido()
+        && !request.resource.data.keys().hasAny(['ultimoPedidoId', 'ultimaCancelacionId', 'moderado'])
+        && request.resource.data.propietarioId == request.auth.uid
+        && request.resource.data.emprendimiento == request.auth.uid
+        && request.resource.data.creadoEn == request.time;
+
+      allow update: if esAdministrador() && request.resource.data.moderado is bool
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['moderado']);
+
+      // El propietario puede editar su producto.
+      allow update: if request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['nombre', 'descripcion', 'precio', 'stock', 'imagenUrl', 'visibilidad', 'tipo', 'categoria'])
+        && esEmprendedor()
+        && productoValido()
+        && resource.data.propietarioId == request.auth.uid
+        && resource.data.emprendimiento == request.auth.uid;
+
+      // El comprador solo puede descontar unidades con un pedido nuevo.
+      allow update: if tieneSesion()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['stock', 'ultimoPedidoId'])
+        && reservaValida();
+
+      allow update: if tieneSesion()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['stock', 'ultimaCancelacionId'])
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasAll(['stock', 'ultimaCancelacionId'])
+        && request.resource.data.ultimaCancelacionId is string
+        && devolucionValida();
+    }
+
+    match /pedidos/{pedidoId} {
+
+      function comprobarProducto(datos, productoId) {
+        let producto = get(
+          /databases/$(database)/documents/productos/$(productoId)
+        ).data;
+
+        let actualizado = getAfter(
+          /databases/$(database)/documents/productos/$(productoId)
+        ).data;
+
+        let detalle = datos.detalles[productoId];
+
+        return detalle is map
+          && detalle.keys().hasAll([
+            'nombre', 'cantidad', 'precioCentavos'
+          ])
+          && detalle.keys().hasOnly([
+            'nombre', 'cantidad', 'precioCentavos'
+          ])
+          && producto.emprendimiento == datos.emprendimiento
+          && producto.propietarioId == datos.emprendimiento
+          && producto.get('visibilidad', 'activo') == 'activo'
+          && !producto.get('moderado', false)
+          && detalle.nombre == producto.nombre
+          && detalle.cantidad is int
+          && detalle.cantidad > 0
+          && producto.precio is number
+          && producto.precio > 0
+          && producto.precio <= 100000
+          && detalle.precioCentavos is int
+          && detalle.precioCentavos
+            == math.round(producto.precio * 100)
+          && producto.stock is int
+          && producto.stock >= detalle.cantidad
+          && actualizado.stock == producto.stock - detalle.cantidad
+          && actualizado.ultimoPedidoId == pedidoId;
+      }
+
+      function comprobarPosicion(datos, posicion) {
+        return datos.productoIds.size() <= posicion
+          || comprobarProducto(datos, datos.productoIds[posicion]);
+      }
+
+      function subtotal(datos, posicion) {
+        return datos.productoIds.size() <= posicion
+          ? 0
+          : datos.detalles[datos.productoIds[posicion]].cantidad
+            * datos.detalles[datos.productoIds[posicion]].precioCentavos;
+      }
+
+      function productoDevuelto(productoId) {
+        return getAfter(
+          /databases/$(database)/documents/productos/$(productoId)
+        ).data.ultimaCancelacionId == pedidoId;
+      }
+
+      function devolucionRegistrada(posicion) {
+        let ids = resource.data.productoIds;
+        return ids.size() <= posicion || productoDevuelto(ids[posicion]);
+      }
+
+      function puntoUleamValido(punto) {
+        return punto is map
+          && punto.keys().hasAll(['lat', 'lng'])
+          && punto.keys().hasOnly(['lat', 'lng'])
+          && punto.lat is number
+          && punto.lng is number
+          && punto.lat >= -0.956 && punto.lat <= -0.949
+          && punto.lng >= -80.749 && punto.lng <= -80.742;
+      }
+
+      function lugarPedidoValido(datos) {
+        let tipo = datos.get('tipoEntrega', 'retiro');
+        let punto = datos.get('puntoEncuentro', null);
+        return tipo in ['retiro', 'entrega']
+          && ((tipo == 'retiro' && punto == null) || puntoUleamValido(punto));
+      }
+
+      function pedidoValido() {
+        let datos = request.resource.data;
+
+        return datos.keys().hasAll([
+            'compradorId', 'emprendimiento',
+            'nombreCliente', 'telefono', 'observaciones',
+            'metodoPago', 'estadoPago', 'estado',
+            'productoIds', 'detalles', 'totalCentavos', 'creadoEn'
+          ])
+          && datos.keys().hasOnly([
+            'compradorId', 'emprendimiento',
+            'nombreCliente', 'telefono', 'observaciones',
+            'metodoPago', 'estadoPago', 'estado',
+            'productoIds', 'detalles', 'totalCentavos', 'creadoEn',
+            'tipoEntrega', 'puntoEncuentro'
+          ])
+          && datos.compradorId == request.auth.uid
+          && datos.emprendimiento is string
+          && datos.nombreCliente is string
+          && datos.nombreCliente.size() >= 2
+          && datos.nombreCliente.size() <= 100
+          && datos.telefono is string
+          && datos.telefono.matches('^[0-9+() -]{7,20}$')
+          && datos.observaciones is string
+          && datos.observaciones.size() <= 300
+          && lugarPedidoValido(datos)
+          && datos.metodoPago in ['efectivo', 'transferencia']
+          && datos.estadoPago == 'pendiente'
+          && datos.estado == 'pendiente'
+          && datos.creadoEn == request.time
+          && datos.productoIds is list
+          && datos.productoIds.size() >= 1
+          && datos.productoIds.size() <= 5
+          && datos.productoIds.toSet().size() == datos.productoIds.size()
+          && datos.detalles is map
+          && datos.detalles.keys().hasAll(datos.productoIds)
+          && datos.detalles.keys().hasOnly(datos.productoIds)
+          && comprobarPosicion(datos, 0)
+          && comprobarPosicion(datos, 1)
+          && comprobarPosicion(datos, 2)
+          && comprobarPosicion(datos, 3)
+          && comprobarPosicion(datos, 4)
+          && datos.totalCentavos is int
+          && datos.totalCentavos > 0
+          && datos.totalCentavos
+            == subtotal(datos, 0)
+              + subtotal(datos, 1)
+              + subtotal(datos, 2)
+              + subtotal(datos, 3)
+              + subtotal(datos, 4);
+      }
+
+      // Permite comprobar una referencia nueva al iniciar la transacción.
+      allow get: if tieneSesion()
+        && (
+          !exists(
+            /databases/$(database)/documents/pedidos/$(pedidoId)
+          )
+          || resource.data.compradorId == request.auth.uid
+          || resource.data.emprendimiento == request.auth.uid
+          || esAdministrador()
+        );
+
+      // Cada persona consulta sus pedidos.
+      allow list: if tieneSesion()
+        && (
+          resource.data.compradorId == request.auth.uid
+          || resource.data.emprendimiento == request.auth.uid
+          || esAdministrador()
+        );
+
+      allow create: if tieneSesion() && pedidoValido();
+
+      function cambioEstadoRegistrado() {
+        return request.resource.data.estadoActualizadoEn == request.time
+          && request.resource.data.estadoActualizadoPor == request.auth.uid;
+      }
+
+      // El vendedor puede avanzar el estado del pedido.
+      allow update: if tieneSesion()
+        && resource.data.emprendimiento == request.auth.uid
+        && esEmprendedor()
+        && cambioEstadoRegistrado()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['estado', 'estadoActualizadoEn', 'estadoActualizadoPor'])
+        && (
+          (
+            resource.data.estado == 'pendiente'
+            && request.resource.data.estado == 'aceptado'
+          )
+          || (
+            resource.data.estado == 'aceptado'
+            && request.resource.data.estado == 'preparando'
+          )
+          || (
+            resource.data.estado == 'preparando'
+            && request.resource.data.estado == 'listo'
+          )
+          || (
+            resource.data.estado == 'listo'
+            && request.resource.data.estado == 'entregado'
+            && resource.data.estadoPago == 'pagado'
+          )
+        );
+
+      // El comprador confirma la recepción de su pedido.
+      allow update: if tieneSesion()
+        && resource.data.compradorId == request.auth.uid
+        && resource.data.estado == 'entregado'
+        && resource.data.estadoPago == 'pagado'
+        && request.resource.data.estado == 'recibido'
+        && cambioEstadoRegistrado()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['estado', 'estadoActualizadoEn', 'estadoActualizadoPor']);
+
+      // El emprendimiento puede cancelar mientras el pago esté pendiente.
+      allow update: if (
+          (
+            resource.data.emprendimiento == request.auth.uid
+            && esEmprendedor()
+            && resource.data.estado in ['pendiente', 'aceptado', 'preparando', 'listo']
+          )
+          || compradorPuedeCancelar(resource.data)
+        )
+        && resource.data.estadoPago == 'pendiente'
+        && request.resource.data.estado == 'cancelado'
+        && cambioEstadoRegistrado()
+        && request.resource.data.motivoCancelacion is string
+        && request.resource.data.motivoCancelacion.size() >= 3
+        && request.resource.data.motivoCancelacion.size() <= 160
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['estado', 'motivoCancelacion', 'estadoActualizadoEn', 'estadoActualizadoPor'])
+        && resource.data.productoIds.size() >= 1
+        && resource.data.productoIds.size() <= 5
+        && devolucionRegistrada(0)
+        && devolucionRegistrada(1)
+        && devolucionRegistrada(2)
+        && devolucionRegistrada(3)
+        && devolucionRegistrada(4);
+
+      // El vendedor confirma que recibió el pago.
+      allow update: if tieneSesion()
+        && resource.data.emprendimiento == request.auth.uid
+        && esEmprendedor()
+        && resource.data.estado in ['pendiente', 'aceptado', 'preparando', 'listo']
+        && resource.data.estadoPago == 'pendiente'
+        && request.resource.data.estadoPago == 'pagado'
+        && request.resource.data.pagadoEn == request.time
+        && (
+          resource.data.metodoPago == 'efectivo'
+          || (
+            resource.data.metodoPago == 'transferencia'
+            && exists(
+              /databases/$(database)/documents/comprobantes/$(pedidoId)
+            )
+          )
+        )
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['estadoPago', 'pagadoEn']);
+    }
+
+    match /ferias/{feriaId} {
+
+      allow read: if true;
+
+      allow create: if esAdministrador()
+        && request.resource.data.keys().hasAll([
+          'nombre', 'fecha', 'lugar',
+          'descripcion', 'creadoPor', 'creadoEn'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'nombre', 'fecha', 'lugar',
+          'descripcion', 'creadoPor', 'creadoEn'
+        ])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 3
+        && request.resource.data.nombre.size() <= 100
+        && request.resource.data.fecha is string
+        && request.resource.data.fecha.matches(
+          '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+        )
+        && request.resource.data.lugar is string
+        && request.resource.data.lugar.size() >= 3
+        && request.resource.data.lugar.size() <= 150
+        && request.resource.data.descripcion is string
+        && request.resource.data.descripcion.size() >= 10
+        && request.resource.data.descripcion.size() <= 500
+        && request.resource.data.creadoPor == request.auth.uid
+        && request.resource.data.creadoEn == request.time;
+    }
+
+    match /reportes/{reporteId} {
+      allow get: if esAdministrador();
+      allow list: if esAdministrador() && request.query.limit <= 20;
+      allow create: if tieneSesion()
+        && request.resource.data.keys().hasAll(['productoId', 'autorId', 'motivo', 'estado', 'creadoEn'])
+        && request.resource.data.keys().hasOnly(['productoId', 'autorId', 'motivo', 'estado', 'creadoEn'])
+        && request.resource.data.productoId is string
+        && exists(/databases/$(database)/documents/productos/$(request.resource.data.productoId))
+        && request.resource.data.autorId == request.auth.uid
+        && request.resource.data.motivo is string
+        && request.resource.data.motivo.size() >= 5 && request.resource.data.motivo.size() <= 300
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.creadoEn == request.time;
+      allow update: if esAdministrador() && resource.data.estado == 'pendiente'
+        && request.resource.data.estado in ['resuelto', 'ocultado']
+        && request.resource.data.revisadoPor == request.auth.uid
+        && request.resource.data.revisadoEn == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'revisadoEn', 'revisadoPor']);
+    }
+
+    match /avisos/{avisoId} {
+      allow read: if true;
+      allow create: if esAdministrador()
+        && request.resource.data.keys().hasAll(['titulo', 'texto', 'autorId', 'publicadoEn'])
+        && request.resource.data.keys().hasOnly(['titulo', 'texto', 'autorId', 'publicadoEn'])
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() >= 3 && request.resource.data.titulo.size() <= 80
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() >= 5 && request.resource.data.texto.size() <= 500
+        && request.resource.data.autorId == request.auth.uid
+        && request.resource.data.publicadoEn == request.time;
+    }
+
+    // El comprobante es privado.
+    match /comprobantes/{pedidoId} {
+
+      function pedidoRelacionado() {
+        return get(
+          /databases/$(database)/documents/pedidos/$(pedidoId)
+        ).data;
+      }
+
+      function puedeConsultar() {
+        let pedido = pedidoRelacionado();
+
+        return tieneSesion()
+          && pedido.metodoPago == 'transferencia'
+          && (
+            pedido.compradorId == request.auth.uid
+            || pedido.emprendimiento == request.auth.uid
+          );
+      }
+
+      function puedeAdjuntar() {
+        let pedido = getAfter(
+          /databases/$(database)/documents/pedidos/$(pedidoId)
+        ).data;
+
+        return tieneSesion()
+          && pedido.compradorId == request.auth.uid
+          && pedido.metodoPago == 'transferencia'
+          && pedido.estadoPago == 'pendiente'
+          && pedido.estado in ['pendiente', 'aceptado', 'preparando', 'listo'];
+      }
+
+      function comprobanteValido() {
+        return request.resource.data.keys().hasAll(['imagen', 'actualizadoEn'])
+          && request.resource.data.keys().hasOnly(['imagen', 'actualizadoEn'])
+          && request.resource.data.imagen is string
+          && request.resource.data.imagen.size() > 23
+          && request.resource.data.imagen.size() <= 250000
+          && request.resource.data.imagen.matches(
+            '^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$'
+          )
+          && request.resource.data.actualizadoEn == request.time;
+      }
+
+      allow get: if tieneSesion() && puedeConsultar();
+
+      allow create, update: if tieneSesion()
+        && puedeAdjuntar()
+        && comprobanteValido();
+
+      allow list, delete: if false;
+    }
+
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}

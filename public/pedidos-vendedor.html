@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos recibidos | FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body class="pagina-panel">
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#emprendimientos">Emprendimientos</a>
+                <a href="productos.html">Catálogo</a>
+                <a href="index.html#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="distribucion-panel">
+        <aside class="menu-panel">
+            <div class="identidad-panel">
+                <span class="avatar-panel" aria-hidden="true"><span class="icono icono-tienda"></span></span>
+                <strong id="perfil-tienda">Mi tienda</strong>
+                <span>Emprendedor</span>
+            </div>
+            <nav aria-label="Mi tienda">
+                <a href="panel-emprendedor.html"><span class="icono icono-pedido" aria-hidden="true"></span><span>Mis productos</span></a>
+                <a href="pedidos-vendedor.html" aria-current="page"><span class="icono icono-pedido" aria-hidden="true"></span><span>Pedidos recibidos</span></a>
+                <a href="emprendimiento.html"><span class="icono icono-tienda" aria-hidden="true"></span><span>Mi emprendimiento</span></a>
+                <a href="comprobantes.html"><span class="icono icono-archivo" aria-hidden="true"></span><span>Comprobantes</span></a>
+            </nav>
+        </aside>
+        <div class="contenido-panel">
+            <section>
+                <h1>Pedidos recibidos</h1>
+                <p>La línea de cada pedido indica en qué etapa está. Si el pago sigue pendiente, puedes cancelarlo e indicar el motivo.</p>
+
+                <p id="mensaje-vendedor" role="status">
+                    Comprobando tu cuenta...
+                </p>
+
+                <button id="actualizar-pedidos" type="button" disabled>
+                    Actualizar pedidos
+                </button>
+
+                <div id="lista-pedidos"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script type="module" src="js/pedidos-vendedor.js"></script>
+</body>
+</html>

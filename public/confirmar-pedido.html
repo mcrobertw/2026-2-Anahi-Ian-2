@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmar pedido | FeriaViva</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito (<span id="contador-carrito">0</span>)</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#emprendimientos">Emprendimientos</a>
+                <a href="productos.html">Catálogo</a>
+                <a href="index.html#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pagina-confirmacion">
+        <section class="resumen-compra">
+            <h1>Resumen de tu pedido</h1>
+            <p id="emprendimiento-pedido"></p>
+            <ul id="detalle-pedido"></ul>
+            <dl id="datos-resumen-pedido" class="datos-resumen-pedido" hidden>
+                <div><dt>Modalidad</dt><dd id="resumen-modalidad"></dd></div>
+                <div><dt>Forma de pago</dt><dd id="resumen-pago"></dd></div>
+            </dl>
+            <p class="total-resumen-pedido"><strong>Total</strong> <strong id="total-pedido">$0.00</strong></p>
+            <p id="estado-pedido" class="aviso-compra" role="status">Cargando tu carrito…</p>
+            <div class="acciones-carrito">
+                <a id="volver-carrito" class="enlace-productos" href="carrito.html">Volver al carrito</a>
+                <a id="iniciar-para-pedido" class="boton-enlace" href="login.html?pedido=1" hidden>Iniciar sesión</a>
+                <a id="ver-pedido" class="boton-enlace" href="mis-pedidos.html" hidden>Ver mis pedidos</a>
+            </div>
+        </section>
+        <section id="confirmar-pedido" class="datos-compra" hidden>
+            <h2>Confirmar mi pedido</h2>
+
+            <p>
+                Indica quién recibirá el pedido y elige cómo pagar.
+            </p>
+
+            <form id="formulario-pedido"
+                  class="seccion-formulario">
+
+                <label for="nombre-cliente">
+                    Nombre de quien recibe el pedido
+                </label>
+                <input id="nombre-cliente"
+                       type="text"
+                       minlength="2"
+                       maxlength="100"
+                       autocomplete="name"
+                       required>
+
+                <label for="telefono-cliente">
+                    Teléfono de contacto
+                </label>
+                <input id="telefono-cliente"
+                       type="tel"
+                       minlength="7"
+                       maxlength="20"
+                       autocomplete="tel"
+                       required>
+
+                <label for="metodo-pago">
+                    Forma de pago
+                </label>
+                <select id="metodo-pago" required>
+                    <option value="efectivo">
+                        Efectivo al recibir el pedido
+                    </option>
+                    <option value="transferencia">
+                        Transferencia bancaria
+                    </option>
+                </select>
+
+                <div id="datos-transferencia" hidden>
+                    <p id="ayuda-comprobante">
+                        Confirma los datos bancarios con el emprendimiento antes
+                        de transferir. Adjunta una imagen JPG, PNG o WEBP, de hasta 2 MB.
+                        El vendedor revisará el pago.
+                    </p>
+
+                    <label for="imagen-comprobante">
+                        Comprobante de transferencia
+                    </label>
+                    <input id="imagen-comprobante"
+                           type="file"
+                           accept="image/jpeg,image/png,image/webp"
+                           aria-describedby="ayuda-comprobante"
+                           disabled>
+                </div>
+
+                <fieldset class="ubicacion-pedido">
+                    <legend>Entrega y retiro</legend>
+                    <label for="tipo-entrega">Modalidad</label>
+                    <select id="tipo-entrega">
+                        <option value="retiro">Retiro en feria</option>
+                        <option value="entrega">Entrega en la ULEAM</option>
+                    </select>
+                    <p id="ayuda-ubicacion">Toca el mapa de la ULEAM para marcar el punto de encuentro.</p>
+                    <div id="mapa-uleam" class="mapa-uleam" role="region"
+                         aria-label="Mapa de la ULEAM"
+                         aria-describedby="ayuda-ubicacion"></div>
+                    <div class="acciones-mapa">
+                        <button type="button" id="ver-ubicacion" class="boton-secundario">
+                            Ver mi ubicación
+                        </button>
+                    </div>
+                    <p id="estado-punto" role="status"></p>
+                    <p id="estado-gps" role="status"></p>
+                    <label for="observaciones-pedido">Referencia (opcional)</label>
+                    <textarea id="observaciones-pedido" rows="3" maxlength="300"
+                              placeholder="Ej. Junto a la entrada de la FACCI"></textarea>
+                </fieldset>
+
+                <button id="guardar-pedido"
+                        type="submit"
+                        disabled>
+                    Confirmar pedido
+                </button>
+                <p id="mensaje-pedido" class="aviso-compra" role="status"></p>
+            </form>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin="anonymous"></script>
+    <script type="module" src="js/confirmar-pedido.js"></script>
+</body>
+</html>

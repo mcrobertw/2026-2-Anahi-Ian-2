@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi carrito | FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html" aria-current="page"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito (<span id="contador-carrito">0</span>)</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#emprendimientos">Emprendimientos</a>
+                <a href="productos.html" >Catálogo</a>
+                <a href="index.html#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="carrito">
+            <h1>Mi carrito</h1>
+
+            <p>Cada pedido reúne productos de un solo emprendimiento.</p>
+
+            <p id="mensaje-carrito" role="status" class="aviso-compra"></p>
+
+            <div id="detalle-carrito"><p>Comprobando el carrito…</p></div>
+
+            <p class="precio">
+                Total: <span id="total-carrito">$0.00</span>
+            </p>
+
+            <div class="acciones-carrito">
+                <a id="seguir-en-catalogo" class="boton-enlace boton-secundario" href="productos.html">Seguir comprando</a>
+                <a class="boton-enlace" id="continuar-pedido" href="confirmar-pedido.html" hidden>Revisar pedido</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script type="module" src="js/ver-carrito.js"></script>
+</body>
+</html>

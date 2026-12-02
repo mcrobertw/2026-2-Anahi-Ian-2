@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi cuenta | FeriaViva</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/paneles.css">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="barra-principal">
+            <a class="marca" href="index.html" aria-label="FeriaViva, inicio">
+                <span class="bolsa-marca" aria-hidden="true"></span>
+                <span>Feria<span>Viva</span></span>
+            </a>
+            <form class="busqueda-cabecera" action="productos.html" role="search">
+                <label class="solo-lectores" for="buscar-catalogo">Buscar productos</label>
+                <input id="buscar-catalogo" type="search" name="buscar" placeholder="Buscar productos o tiendas">
+                <button type="submit">Buscar</button>
+            </form>
+            <nav class="accesos-cabecera" aria-label="Cuenta y carrito">
+                <a href="login.html" aria-current="page"><span class="icono icono-cuenta" aria-hidden="true"></span><span>Mi cuenta</span></a>
+                <a class="enlace-carrito" href="carrito.html"><span class="icono icono-carrito" aria-hidden="true"></span><span>Carrito</span></a>
+            </nav>
+        </div>
+        <div class="barra-nav">
+            <nav class="nav-principal" aria-label="Menú principal">
+                <a href="index.html">Inicio</a>
+                <a href="index.html#emprendimientos">Emprendimientos</a>
+                <a href="productos.html">Catálogo</a>
+                <a href="index.html#ferias">Ferias</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pagina-cuenta">
+        <div class="presentacion-cuenta">
+            <span class="bolsa-marca" aria-hidden="true"></span>
+            <p>FeriaViva</p>
+            <span>Emprendimientos de la ULEAM</span>
+        </div>
+        <section class="seccion-formulario formulario-cuenta">
+            <h1>Mi cuenta</h1>
+
+            <form id="formulario-login" hidden>
+                <p class="introduccion-formulario">Inicia sesión para consultar tus compras o gestionar tu emprendimiento.</p>
+                <label for="correo">Correo electrónico</label>
+                <input id="correo"
+                       type="email"
+                       autocomplete="username"
+                       required>
+
+                <label for="clave">Contraseña</label>
+                <input id="clave"
+                       type="password"
+                       autocomplete="current-password"
+                       required>
+
+                <button type="submit" id="boton-login">
+                    Iniciar sesión
+                </button>
+
+                <p>
+                    ¿No tienes cuenta?
+                    <a href="registro.html" id="enlace-registro">Regístrate</a>
+                </p>
+            </form>
+
+            <div id="sesion-activa" hidden>
+            <a class="boton-enlace" id="regresar-pedido" href="confirmar-pedido.html" hidden>Volver a confirmar mi pedido</a>
+                <p id="datos-usuario"></p>
+                <details id="perfil-cuenta" hidden>
+                    <summary>Editar perfil</summary>
+                    <form id="formulario-perfil">
+                        <label for="perfil-nombre">Nombre</label>
+                        <input id="perfil-nombre" minlength="2" maxlength="100" required>
+                        <label for="perfil-facultad">Facultad o dependencia (opcional)</label>
+                        <input id="perfil-facultad" maxlength="100">
+                        <label for="perfil-contacto">Teléfono (opcional)</label>
+                        <input id="perfil-contacto" type="tel" maxlength="20">
+                        <img id="perfil-foto-actual" class="logo-vitrina" alt="Tu foto de perfil" hidden>
+                        <label for="perfil-foto">Foto de perfil (opcional)</label>
+                        <input id="perfil-foto" type="file" accept="image/jpeg,image/png,image/webp">
+                        <button type="submit" id="guardar-perfil">Guardar perfil</button>
+                    </form>
+                </details>
+
+                <div id="accesos-cuenta" hidden>
+                    <p>
+                        <a href="mis-pedidos.html">Mis pedidos</a>
+                    </p>
+                    <p>
+                        <a href="productos.html?favoritos=1">Mis favoritos</a>
+                    </p>
+
+
+                    <div id="accesos-comprador" hidden>
+                        <p>
+                            <a href="emprendimiento.html">
+                                Mi emprendimiento
+                            </a>
+                        </p>
+                    </div>
+
+                    <div id="accesos-emprendedor" hidden>
+                        <p>
+                            <a href="panel-emprendedor.html">
+                                Mis productos
+                            </a>
+                        </p>
+
+                        <p>
+                            <a href="pedidos-vendedor.html">
+                                Pedidos recibidos
+                            </a>
+                        </p>
+
+                        <p>
+                            <a href="emprendimiento.html">
+                                Mi emprendimiento
+                            </a>
+                        </p>
+                    </div>
+
+                    <div id="accesos-administrador" hidden>
+                        <p><a href="admin-panel.html">Panel del administrador</a></p>
+                    </div>
+                </div>
+
+                <button type="button" id="actualizar-perfil" class="boton-secundario" hidden>
+                    Reintentar cargar perfil
+                </button>
+
+                <button type="button" id="cerrar-sesion" class="boton-secundario">
+                    Cerrar sesión
+                </button>
+            </div>
+
+            <p id="mensaje-login" role="status">
+                Comprobando sesión...
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        <p>FeriaViva — Proyecto académico.</p>
+    </footer>
+
+    <script type="module" src="js/login.js"></script>
+</body>
+</html>
