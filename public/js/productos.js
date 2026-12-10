@@ -123,7 +123,11 @@ function normalizarBusqueda(texto) {
 
 function prepararCategorias(elegida) {
     categoria.replaceChildren(new Option("Todas las categorías", ""));
-    const categorias = new Map();
+    const categorias = new Map(
+        ["Repostería", "Artesanías", "Plantas", "Otros"].map(function (nombre) {
+            return [normalizarBusqueda(nombre), nombre];
+        })
+    );
     for (const producto of productos) {
         const clave = normalizarBusqueda(producto.categoria);
         if (clave && !categorias.has(clave)) categorias.set(clave, producto.categoria);
@@ -257,8 +261,12 @@ function mostrarProductos() {
     }
 
     if (visibles.length === 0) {
+        const sinProductosEnCategoria = categoria.value && !productos.some(function (producto) {
+            return normalizarBusqueda(producto.categoria) === categoria.value;
+        });
         lista.textContent = productoElegido
             ? "Este producto ya no está disponible en el catálogo."
+            : sinProductosEnCategoria ? "Todavía no hay productos en esta categoría."
             : productos.length === 0 ? "Todavía no hay productos en el catálogo."
             : "No hay productos que coincidan con estos filtros. Prueba con otra selección o pulsa Limpiar filtros.";
         return;

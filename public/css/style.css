@@ -490,20 +490,6 @@ footer p { margin: 0; }
     border-radius: 12px;
 }
 .ubicacion-pedido legend { padding: 0 6px; font-weight: 700; }
-.mapa-uleam {
-    height: clamp(240px, 42vh, 340px);
-    background: #edf3ef;
-    border-radius: 8px;
-    isolation: isolate;
-}
-.acciones-mapa {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
-}
-.ubicacion-pedido [role="status"]:empty { display: none; }
 .resumen-compra { flex: 1; }
 #datos-transferencia { padding: 14px; margin-bottom: 15px; border-radius: 10px; background: var(--verde-suave); }
 #detalle-pedido { list-style: none; padding: 0; }

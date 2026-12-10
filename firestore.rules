@@ -337,21 +337,11 @@ service cloud.firestore {
         return ids.size() <= posicion || productoDevuelto(ids[posicion]);
       }
 
-      function puntoUleamValido(punto) {
-        return punto is map
-          && punto.keys().hasAll(['lat', 'lng'])
-          && punto.keys().hasOnly(['lat', 'lng'])
-          && punto.lat is number
-          && punto.lng is number
-          && punto.lat >= -0.956 && punto.lat <= -0.949
-          && punto.lng >= -80.749 && punto.lng <= -80.742;
-      }
-
       function lugarPedidoValido(datos) {
         let tipo = datos.get('tipoEntrega', 'retiro');
-        let punto = datos.get('puntoEncuentro', null);
         return tipo in ['retiro', 'entrega']
-          && ((tipo == 'retiro' && punto == null) || puntoUleamValido(punto));
+          && datos.get('puntoEncuentro', null) == null
+          && (tipo == 'retiro' || datos.observaciones.matches('[\\s\\S]*\\S[\\s\\S]*'));
       }
 
       function pedidoValido() {

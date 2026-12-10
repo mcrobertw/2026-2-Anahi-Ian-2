@@ -1,6 +1,5 @@
 import { auth, db } from "./firebase-config.js";
 import { seleccionarFormaPago } from "./pagos.js";
-import { puntoEnUleam } from "./ubicacion-pedido.js";
 
 import {
     collection,
@@ -17,14 +16,14 @@ function validarDatosCliente(datosCliente) {
     const nombre = datosCliente.nombre.trim();
     const telefono = datosCliente.telefono.trim();
     const observaciones = datosCliente.observaciones.trim();
-    const { tipoEntrega = "retiro", puntoEncuentro = null } = datosCliente;
+    const { tipoEntrega = "retiro" } = datosCliente;
 
     if (!["retiro", "entrega"].includes(tipoEntrega)) {
         throw new Error("Selecciona una modalidad de entrega válida.");
     }
 
-    if ((tipoEntrega === "entrega" || puntoEncuentro !== null) && !puntoEnUleam(puntoEncuentro)) {
-        throw new Error("Elige un punto de encuentro dentro de la zona ULEAM.");
+    if (tipoEntrega === "entrega" && !observaciones) {
+        throw new Error("Escribe el bloque y una referencia dentro de la ULEAM.");
     }
 
     if (nombre.length < 2 || nombre.length > 100) {
@@ -45,7 +44,7 @@ function validarDatosCliente(datosCliente) {
         throw new Error("Adjunta el comprobante de transferencia.");
     }
 
-    return { nombre, telefono, observaciones, tipoEntrega, puntoEncuentro, pago };
+    return { nombre, telefono, observaciones, tipoEntrega, pago };
 }
 
 function prepararSeleccion(items) {
@@ -158,7 +157,7 @@ async function guardarPedido(referencia, items, datosCliente) {
     }
 
     const { seleccion, ids, emprendimientoId } = prepararSeleccion(items);
-    const { nombre, telefono, observaciones, tipoEntrega, puntoEncuentro, pago } =
+    const { nombre, telefono, observaciones, tipoEntrega, pago } =
         validarDatosCliente(datosCliente);
 
     return runTransaction(db, async function (transaccion) {
@@ -204,10 +203,6 @@ async function guardarPedido(referencia, items, datosCliente) {
             telefono: telefono,
             observaciones: observaciones,
             tipoEntrega: tipoEntrega,
-            puntoEncuentro: puntoEncuentro === null ? null : {
-                lat: puntoEncuentro.lat,
-                lng: puntoEncuentro.lng
-            },
             metodoPago: pago.nombre,
             estadoPago: pago.obtenerEstadoInicial(),
             estado: "pendiente",

@@ -1,6 +1,5 @@
 import { auth } from "./firebase-config.js";
 import { prepararImagen } from "./imagen-comprobante.js";
-import { mapaPedido } from "./mapa-pedido.js";
 
 import {
     crearReferenciaPedido,
@@ -38,6 +37,19 @@ const metodoPago = document.getElementById("metodo-pago");
 const datosTransferencia = document.getElementById("datos-transferencia");
 const imagenComprobante = document.getElementById("imagen-comprobante");
 const observacionesPedido = document.getElementById("observaciones-pedido");
+
+const etiquetaReferencia = document.getElementById("etiqueta-referencia-pedido");
+
+function actualizarReferencia() {
+    const esEntrega = tipoEntrega.value === "entrega";
+    observacionesPedido.required = esEntrega;
+    etiquetaReferencia.textContent = esEntrega
+        ? "Referencia de entrega (obligatoria)"
+        : "Referencia (opcional)";
+    observacionesPedido.placeholder = esEntrega
+        ? "Ej. Bloque B16, entrada principal, junto a las escaleras"
+        : "Ej. Puesto junto a la entrada de la feria";
+}
 
 let enviandoPedido = false;
 let intentoPedido = null;
@@ -80,7 +92,7 @@ function actualizarControles() {
     telefonoCliente.disabled = bloqueado;
     metodoPago.disabled = bloqueado;
     observacionesPedido.disabled = bloqueado;
-    mapaPedido.bloquear(bloqueado);
+    tipoEntrega.disabled = bloqueado;
     datosTransferencia.hidden = !esTransferencia;
     imagenComprobante.disabled = bloqueado || !esTransferencia;
     imagenComprobante.required = esTransferencia;
@@ -101,7 +113,10 @@ metodoPago.addEventListener("change", function () {
     actualizarControles();
     mostrarModalidadYPago();
 });
-tipoEntrega.addEventListener("change", mostrarModalidadYPago);
+tipoEntrega.addEventListener("change", function () {
+    actualizarReferencia();
+    mostrarModalidadYPago();
+});
 
 onAuthStateChanged(auth, function (usuario) {
     const uid = usuario?.uid || null;
@@ -109,7 +124,7 @@ onAuthStateChanged(auth, function (usuario) {
     if (cuentaPedido !== uid) {
         intentoPedido = null;
         formularioPedido.reset();
-        mapaPedido.reiniciar();
+        actualizarReferencia();
     }
 
     cuentaPedido = uid;
@@ -120,7 +135,6 @@ onAuthStateChanged(auth, function (usuario) {
     seccionPedido.hidden = !usuario || !tieneProductos;
     datosResumen.hidden = seccionPedido.hidden;
     mostrarModalidadYPago();
-    if (!seccionPedido.hidden) mapaPedido.mostrar();
     iniciarSesion.hidden = Boolean(usuario) || !tieneProductos;
 
     if (!tieneProductos) {
@@ -165,10 +179,11 @@ formularioPedido.addEventListener("submit", async function (evento) {
             return;
         }
 
-        const lugar = mapaPedido.obtenerDatos();
-        if (lugar.tipoEntrega === "entrega" && !lugar.puntoEncuentro) {
+        const observaciones = observacionesPedido.value.trim();
+        if (tipoEntrega.value === "entrega" && !observaciones) {
             mensajePedido.dataset.tipo = "error";
-            mensajePedido.textContent = "Marca en el mapa el punto donde recibirás el pedido.";
+            mensajePedido.textContent = "Escribe el bloque y una referencia dentro de la ULEAM.";
+            observacionesPedido.focus();
             return;
         }
 
@@ -185,8 +200,8 @@ formularioPedido.addEventListener("submit", async function (evento) {
                 nombre: nombreCliente.value,
                 telefono: telefonoCliente.value,
                 metodo: metodoPago.value,
-                observaciones: observacionesPedido.value,
-                ...lugar
+                observaciones: observaciones,
+                tipoEntrega: tipoEntrega.value
             },
             archivo: imagenComprobante.files[0]
         };
@@ -233,7 +248,7 @@ formularioPedido.addEventListener("submit", async function (evento) {
         intentoPedido = null;
         carrito.vaciar();
         formularioPedido.reset();
-        mapaPedido.reiniciar();
+        actualizarReferencia();
         contadorCarrito.textContent = "0";
         totalPedido.textContent = "$" + (resultado.totalCentavos / 100).toFixed(2);
         seccionPedido.hidden = true;

@@ -1,5 +1,5 @@
-const nombreNube = "iltxqhgq";
-const preset = "feriaviva_productos";
+const nombreNube = "pqgvzuia";
+const preset = "feriaviva-productos";
 
 async function subirImagen(archivo) {
     if (!archivo) {
